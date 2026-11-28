@@ -1,0 +1,3 @@
+export function sourcePosition(distance,azimuth,elevation){if(![distance,azimuth,elevation].every(Number.isFinite))throw Error('Posición inválida');const d=Math.max(0,Math.min(30,distance)),a=azimuth*Math.PI/180,e=Math.max(-90,Math.min(90,elevation))*Math.PI/180;return {x:d*Math.sin(a)*Math.cos(e),y:d*Math.sin(e),z:-d*Math.cos(a)*Math.cos(e)};}
+// Rotate source into listener-relative space (yaw in radians, positive to right).
+export function listenerRelative(p,yaw=0,pitch=0){const c=Math.cos(yaw),s=Math.sin(yaw),x=p.x*c+p.z*s,z=-p.x*s+p.z*c;const cp=Math.cos(pitch),sp=Math.sin(pitch);return {x,y:p.y*cp+z*sp,z:-p.y*sp+z*cp};}

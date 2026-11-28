@@ -1,0 +1,10 @@
+import {keyframe,renderTemporal} from './motion-depth.js';
+export function validateProject(p){
+ if(!p||p.format!=='vortex-motion' || p.version!==1 || !Number.isFinite(p.duration)||p.duration<=0||p.duration>86400||!Number.isInteger(p.width)||!Number.isInteger(p.height)||p.width<2||p.height<2||p.width>16384||p.height>16384||!Number.isFinite(p.strength)||p.strength<0||p.strength>.02||!Array.isArray(p.tracks)||p.tracks.length!==4)throw Error('Proyecto MotionDepth no válido');
+ const tracks=p.tracks.map(track=>{if(!Array.isArray(track)||track.length>64)throw Error('Pista inválida');let last=-1;return track.map(k=>{const f=keyframe(k?.t,k);if(f.t<=last||f.t>p.duration+.001)throw Error('Claves fuera de orden o duración');last=f.t;return f;});});
+ return {format:'vortex-motion',version:1,width:p.width,height:p.height,duration:p.duration,strength:p.strength,tracks};
+}
+export function matchMedia(p,w,h,duration){if(w!==p.width||h!==p.height||!Number.isFinite(duration)||Math.abs(duration-p.duration)>.15)throw Error('El video no coincide con las dimensiones o duración del proyecto');return true;}
+export function exportDimensions(w,h,maxWidth=1280,maxHeight=720){if(![w,h,maxWidth,maxHeight].every(n=>Number.isInteger(n)&&n>=2)||maxWidth>1280||maxHeight>720)throw Error('Dimensiones inválidas');const s=Math.min(1,maxWidth/w,maxHeight/h);return [Math.max(2,Math.floor(w*s/2)*2),Math.max(2,Math.floor(h*s/2)*2)];}
+export function packEyes(left,right,w,h){if(!Number.isInteger(w)||!Number.isInteger(h)||w<2||h<2||w*h>1280*720||left.length!==w*h*4||right.length!==left.length)throw Error('Ojos incompatibles');const out=new Uint8Array(left.length*2),stride=w*4;for(let y=0;y<h;y++){out.set(left.subarray(y*stride,(y+1)*stride),y*stride*2);out.set(right.subarray(y*stride,(y+1)*stride),y*stride*2+stride);}return out;}
+export function renderSBS(rgba,p,t,w,h){const r=renderTemporal(rgba,p.tracks,t,w,h,{strength:p.strength,exportMode:true});return {pixels:packEyes(r.left,r.right,w,h),fallback:r.fallback,regions:r.regions};}
