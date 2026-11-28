@@ -50,12 +50,13 @@ const store=privateRooms(), handleRoom=roomHandler(store,`http://127.0.0.1:${por
 const cleanup=setInterval(()=>store.sweep(),30000);cleanup.unref();
 const server=http.createServer(async(req,res)=>{
  const headers={'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin','Cache-Control':'no-store','Permissions-Policy':'camera=(), microphone=(), geolocation=(), display-capture=(), fullscreen=(self)'};
- if(['/bridge','/bridge.html'].includes(req.url))headers['Permissions-Policy']='camera=(), microphone=(), geolocation=(), display-capture=(self), fullscreen=(self)';
+ const [path,query]=req.url.split('?');
+ if(['/bridge','/bridge.html'].includes(path))headers['Permissions-Policy']='camera=(), microphone=(), geolocation=(), display-capture=(self), fullscreen=(self)';
  const allowedHost = `127.0.0.1:${port}`;
  if(req.headers.host!==allowedHost){res.writeHead(403,headers);return res.end('Host no autorizado');}
  if(req.url.startsWith('/api/private/'))return handleRoom(req,res,headers);
  if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,headers);return res.end();}
- const route=routes.get(req.url);if(!route){res.writeHead(404,headers);return res.end('No encontrado');}
+ const route=(!query||query==='v=0164')&&routes.get(path);if(!route){res.writeHead(404,headers);return res.end('No encontrado');}
  try{const data=await readFile(fileURLToPath(new URL(route[0],root)));res.writeHead(200,{...headers,'Content-Type':route[1]});res.end(req.method==='HEAD'?undefined:data);}catch{res.writeHead(500,headers);res.end('Error local');}
 });server.requestTimeout=10000;server.headersTimeout=5000;server.listen(port,'127.0.0.1',()=>console.log(`VortexLink VR: http://127.0.0.1:${port} (solo este equipo)`));
 

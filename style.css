@@ -21,3 +21,6 @@
 
 
 .bridge-page #out,.bridge-page #in{font-family:ui-monospace,monospace;overflow-wrap:anywhere;word-break:break-all;min-height:80px}.bridge-page input[type=file]{display:block;width:100%;margin:8px 0}.bridge-page #networkStatus{overflow-wrap:anywhere}.bridge-page video,.bridge-page canvas{max-width:100%}.bridge-page .toolbar{flex-wrap:wrap}.bridge-page #fingerprint{overflow-wrap:anywhere}.bridge-page #peerStatus{padding:10px;border:1px solid var(--edge);border-radius:6px}
+
+/* Keep the decoded video live for canvas rendering, including split view on mobile. */
+#bridgeView{position:relative}#bridgeView .bridge-source-video{position:absolute;width:1px;height:1px;opacity:.01;pointer-events:none;overflow:hidden}#bridgeView canvas,#bridgeView video{max-width:100%}#out,#in{width:100%;max-width:100%;overflow-wrap:anywhere;word-break:break-all}#bridgeVersion{font-size:.85rem;color:var(--accent)}
