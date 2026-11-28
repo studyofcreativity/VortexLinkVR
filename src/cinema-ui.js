@@ -1,3 +1,4 @@
+import {expandView,exitView} from './parts/util.js';
 import {seekTime,timeLabel} from './parts/media-tools.js';
 import {paintStroke,DepthHistory} from './parts/depth-paint.js';
 import {eyeRegions,contain,depthPair,stereoLayout} from './parts/cinema.js';
@@ -7,7 +8,7 @@ export function setupCinema({isPaused,hasMedia,grantPhoto,hasPhoto}){
  let active=null,stereo=true,raf=0,generation=0,exportEpoch=0,requests={photo:0,map:0},photo=null,map=null,views=null;
  const status=(id,t)=>$(id).textContent=t;
  function stopFrame(){if(raf)cancelAnimationFrame(raf);raf=0;}
- function close(){stopFrame();active=null;stage.hidden=true;video.pause();ctx.clearRect(0,0,canvas.width,canvas.height);if(document.fullscreenElement===stage)document.exitFullscreen?.().catch(()=>{});}
+ function close(){stopFrame();active=null;stage.hidden=true;video.pause();ctx.clearRect(0,0,canvas.width,canvas.height);exitView(stage);}
  function clear(){generation++;exportEpoch++;cancelEdit();close();photo=map=views=null;for(const id of ['depthPhoto','depthMap'])$(id).value='';status('depthStatus','');status('cinemaStatus','');}
  function paint(){if(!active||isPaused()||document.hidden||(active==='video'&&!hasMedia())||(active==='photo'&&!hasPhoto()))return;const W=canvas.width,H=canvas.height,n=stereo?2:1,ew=W/n;ctx.fillStyle='#080b10';ctx.fillRect(0,0,W,H);try{
   if(active==='video'&&video.readyState>=2){$('cinemaTime').textContent=`${timeLabel(video.currentTime)} / ${timeLabel(video.duration)}`;const regions=eyeRegions(video.videoWidth,video.videoHeight,$('cinemaFormat').value,$('swapEyes').checked);for(let i=0;i<n;i++){const r=regions[i],d=contain(r.aspect,ew,H,Number($('screenScale').value)/100);ctx.drawImage(video,r.x,r.y,r.w,r.h,i*ew+d.x,d.y,d.w,d.h);}}
@@ -19,7 +20,7 @@ export function setupCinema({isPaused,hasMedia,grantPhoto,hasPhoto}){
  for(const [id,delta] of [['cinemaBack',-10],['cinemaForward',10]])$(id).onclick=()=>{if(active==='video'&&hasMedia()&&!isPaused())try{video.currentTime=seekTime(video.currentTime,video.duration,delta);}catch{}};
  $('cinemaMono').onclick=()=>{stereo=false;redraw();};$('cinemaStereo').onclick=()=>{stereo=true;redraw();};$('cinemaClose').onclick=close;
  $('cinemaPlay').onclick=()=>{if(active!=='video'||isPaused())return;if(video.paused)video.play().catch(()=>status('cinemaStatus','No se pudo iniciar el video.'));else video.pause();};
- $('cinemaFull').onclick=()=>{if(stage.requestFullscreen)stage.requestFullscreen().catch(()=>status('cinemaStatus','Pantalla completa no disponible.'));else status('cinemaStatus','Pantalla completa no disponible.');};
+ $('cinemaFull').onclick=()=>expandView(stage,t=>status('cinemaStatus',t));$('cinemaStageExit').onclick=()=>exitView(stage);
  for(const id of ['cinemaFormat','swapEyes','screenScale'])$(id).addEventListener('input',()=>{if(id==='swapEyes')exportEpoch++;redraw();});
  for(const id of ['depthZero','depthStrength'])$(id).addEventListener('input',()=>{views=null;exportEpoch++;if(active==='photo')close();});
  for(const ev of ['play','pause','seeked','loadeddata','ended'])video.addEventListener(ev,()=>{if(active==='video')redraw();});
